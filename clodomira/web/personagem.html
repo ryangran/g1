@@ -289,15 +289,24 @@
       // "capacete" acima + mechas nas laterais que descem
 
       // calota superior
-      // hemisferio: comeca em cima e vai pra tras (abertura 90 graus),
-      // deixando toda a testa e a face livre
+      // cabelo tipo "chinelo/casquete" atras e em cima da cabeca,
+      // escala Z mais rasa pra nao vir pra frente, e tudo deslocado em -Z.
+      // thetaStart/Length controla a parte horizontal, phiStart/Length a vertical.
       const calota = new THREE.Mesh(
-        new THREE.SphereGeometry(0.45, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
+        new THREE.SphereGeometry(0.46, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
         mat(C.cabelo)
       );
-      calota.scale.set(1.08, 1.0, 1.08);
-      calota.position.set(0, 0.1, -0.05);
+      calota.scale.set(1.1, 1.05, 0.95);
+      calota.position.set(0, 0.06, -0.08);
       cabeca.add(calota);
+      // tampa opaca por baixo da calota pra esconder a linha de corte
+      const calotaInterna = new THREE.Mesh(
+        new THREE.SphereGeometry(0.43, 16, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.15),
+        mat(C.cabelo)
+      );
+      calotaInterna.position.set(0, 0.06, -0.08);
+      calotaInterna.scale.set(1.08, 1.05, 0.95);
+      cabeca.add(calotaInterna);
 
       // mecha que desce esquerda
       const mechaE = new THREE.Mesh(
