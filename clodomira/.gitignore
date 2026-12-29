@@ -3,3 +3,4 @@ previa/*.png
 previa/folha.png
 saida/
 **/__pycache__/
+.env
