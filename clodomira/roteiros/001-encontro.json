@@ -2,35 +2,115 @@
   "titulo": "o encontro",
   "palavrao": true,
   "narracao": [
-    { "voz": "jully", "texto": "Se você é mulher, tá num encontro, com vestido branco, e a menstruação chega sem aviso." },
-    { "voz": "jully", "texto": "A maioria das pessoas fala, com classe:" },
-    { "voz": "jully", "texto": "PORRA, logo agora, seu útero filho da puta! Vai se foder, caralho!" },
-    { "voz": "jully", "texto": "E sai correndo, trancada no banheiro, chorando." },
-    { "voz": "jully", "texto": "Mas você tem outro plano." },
-    { "voz": "jully", "texto": "Então você sorri." },
-    { "voz": "jully", "texto": "Vai no banheiro, respira, volta." },
-    { "voz": "jully", "texto": "Antes de sentar, pede um suco de uva." },
-    { "voz": "jully", "texto": "Derrama no vestido, no sapato, na cadeira dele." },
-    { "voz": "jully", "texto": "E fala: ai, eu sou assim." },
-    { "voz": "jully", "texto": "O moço ri." },
-    { "voz": "jully", "texto": "Você pede pra ele pegar o casaco no carro." },
-    { "voz": "jully", "texto": "Enquanto ele sai, você troca de mesa com a festa do lado." },
-    { "voz": "jully", "texto": "É aniversário de uma tia." },
-    { "voz": "jully", "texto": "Quando ele volta, a tia abraça chamando de sobrinho." },
-    { "voz": "jully", "texto": "Ele fica quarenta minutos explicando que não é da família." },
-    { "voz": "jully", "texto": "Você já tá em casa." },
-    { "voz": "jully", "texto": "Na terça, chega um bolo no trabalho dele, com o nome da tia." },
-    { "voz": "jully", "texto": "Na quinta, a tia liga perguntando do batizado." },
-    { "voz": "jully", "texto": "Em março, você vira madrinha. Do filho que ele não tem." },
-    { "voz": "jully", "texto": "Ele vai no cartório desmentir. A cartorária é a tia." },
-    { "voz": "jully", "texto": "Em dezembro, aniversário da tia. Sessenta pessoas. Ele tem que ir." },
-    { "voz": "jully", "texto": "Você chega atrasada." },
-    { "voz": "jully", "texto": "Com um vestido branco." },
-    { "voz": "jully", "texto": "Ele olha pra câmera." },
-    { "voz": "jully", "texto": "Com classe." }
+    {
+      "voz": "jully",
+      "texto": "Se você é mulher, tá num encontro, com vestido branco, e a menstruação chega sem aviso."
+    },
+    {
+      "voz": "jully",
+      "texto": "A maioria das pessoas fala, com classe:"
+    },
+    {
+      "voz": "jully",
+      "texto": "PORRA, logo agora, seu útero filho da puta! Vai se foder, caralho!"
+    },
+    {
+      "voz": "jully",
+      "texto": "E sai correndo, trancada no banheiro, chorando."
+    },
+    {
+      "voz": "jully",
+      "texto": "Mas você tem outro plano."
+    },
+    {
+      "voz": "jully",
+      "texto": "Então você sorri."
+    },
+    {
+      "voz": "jully",
+      "texto": "Vai no banheiro, respira, volta."
+    },
+    {
+      "voz": "jully",
+      "texto": "Antes de sentar, pede um suco de uva."
+    },
+    {
+      "voz": "jully",
+      "texto": "Derrama no vestido, no sapato, na cadeira dele."
+    },
+    {
+      "voz": "jully",
+      "texto": "E fala: ai, eu sou assim."
+    },
+    {
+      "voz": "jully",
+      "texto": "O moço ri."
+    },
+    {
+      "voz": "jully",
+      "texto": "Você pede pra ele pegar o casaco no carro."
+    },
+    {
+      "voz": "jully",
+      "texto": "Enquanto ele sai, você troca de mesa com a festa do lado."
+    },
+    {
+      "voz": "jully",
+      "texto": "É aniversário de uma tia."
+    },
+    {
+      "voz": "jully",
+      "texto": "Quando ele volta, a tia abraça chamando de sobrinho."
+    },
+    {
+      "voz": "jully",
+      "texto": "Ele fica quarenta minutos explicando que não é da família."
+    },
+    {
+      "voz": "jully",
+      "texto": "Você já tá em casa."
+    },
+    {
+      "voz": "jully",
+      "texto": "Na terça, chega um bolo no trabalho dele, com o nome da tia."
+    },
+    {
+      "voz": "jully",
+      "texto": "Na quinta, a tia liga perguntando do batizado."
+    },
+    {
+      "voz": "jully",
+      "texto": "Em março, você vira madrinha. Do filho que ele não tem."
+    },
+    {
+      "voz": "jully",
+      "texto": "Ele vai no cartório desmentir. A cartorária é a tia."
+    },
+    {
+      "voz": "jully",
+      "texto": "Em dezembro, aniversário da tia. Sessenta pessoas. Ele tem que ir."
+    },
+    {
+      "voz": "jully",
+      "texto": "Você chega atrasada."
+    },
+    {
+      "voz": "jully",
+      "texto": "Com um vestido branco."
+    },
+    {
+      "voz": "jully",
+      "texto": "Ele olha pra câmera."
+    },
+    {
+      "voz": "jully",
+      "texto": "Com classe."
+    }
   ],
   "cenas": [
-    "restaurante_mesa", "restaurante_mesa", "restaurante_mesa",
+    "restaurante_mesa",
+    "restaurante_mesa",
+    "restaurante_mesa",
     "banheiro_porta",
     "clodomira_close",
     "clodomira_close",
@@ -54,5 +134,34 @@
     "detalhe_vestido",
     "moco_camera",
     "clodomira_close_sorri"
+  ],
+  "planos": [
+    "rest_aberto",
+    "rest_moco",
+    "clo_close_fundo_vestido",
+    "banh_porta",
+    "clo_close",
+    "clo_close",
+    "banh_close",
+    "rest_moco",
+    "rest_derrama",
+    "clo_close",
+    "moco_close",
+    "clo_close",
+    "rest_vazio",
+    "festa_ampla",
+    "festa_ampla",
+    "tia_abraca",
+    "moco_close",
+    "casa_sofa",
+    "trab_bolo",
+    "casa_sofa",
+    "batizado",
+    "cartorio",
+    "festa_ampla",
+    "festa_entrada",
+    "detalhe_vestido",
+    "moco_close",
+    "clo_close_fundo_vestido"
   ]
 }
