@@ -241,6 +241,62 @@
       pescoco.position.y = 2.38;
       pescoco.castShadow = true;
       grupo.add(pescoco);
+      // ------ Cordão azul + crachazinho no peito ------
+      [-0.14, 0.14].forEach((x) => {
+        const c = new THREE.Mesh(
+          new THREE.BoxGeometry(0.022, 0.4, 0.015),
+          mat("#1f5fbf")
+        );
+        c.position.set(x, 2.3, 0.42);
+        c.rotation.z = (x < 0 ? -1 : 1) * 0.08;
+        grupo.add(c);
+      });
+      const crachaTopo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.16, 0.014, 4, 18, Math.PI),
+        mat("#1f5fbf")
+      );
+      crachaTopo.position.set(0, 2.44, 0.45);
+      crachaTopo.rotation.x = Math.PI;
+      grupo.add(crachaTopo);
+      // retangulo branco (crachá)
+      const cracha = new THREE.Mesh(
+        new THREE.BoxGeometry(0.17, 0.22, 0.02),
+        mat("#f4efe3")
+      );
+      cracha.position.set(0, 2.0, 0.47);
+      cracha.castShadow = true;
+      grupo.add(cracha);
+      // faixa superior colorida
+      const crachaFaixa = new THREE.Mesh(
+        new THREE.BoxGeometry(0.17, 0.045, 0.012),
+        mat("#d9b03a")
+      );
+      crachaFaixa.position.set(0, 2.095, 0.48);
+      grupo.add(crachaFaixa);
+      // foto no crachá (quadradinho com tom de pele)
+      const crachaFoto = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.085, 0.012),
+        mat("#e8b78e")
+      );
+      crachaFoto.position.set(0, 2.03, 0.482);
+      grupo.add(crachaFoto);
+      // cabelo na foto
+      const crachaCabelo = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.03, 0.012),
+        mat("#4a2f1e")
+      );
+      crachaCabelo.position.set(0, 2.058, 0.485);
+      grupo.add(crachaCabelo);
+      // linha do nome (tracinho preto embaixo)
+      [1.957, 1.933].forEach((y) => {
+        const l = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.01, 0.01),
+          mat("#2a2a2a")
+        );
+        l.position.set(0, y, 0.482);
+        grupo.add(l);
+      });
+
 
       // ================================================================
       // CABEÇA
