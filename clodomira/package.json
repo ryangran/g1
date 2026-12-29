@@ -1,0 +1,15 @@
+{
+  "name": "clodomira",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "video": "node src/cli/video.js",
+    "personagem": "node src/cli/personagem.js",
+    "trecho": "node src/cli/trecho.js"
+  },
+  "dependencies": {
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
+}

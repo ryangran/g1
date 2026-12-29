@@ -1,0 +1,5 @@
+node_modules/
+previa/*.png
+previa/folha.png
+saida/
+**/__pycache__/

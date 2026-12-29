@@ -1,0 +1,249 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #e8d9c4; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from "three";
+
+      const W = 1080, H = 1920;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#e8d9c4");
+
+      const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+      cam.position.set(0, 1.4, 5.8);
+      cam.lookAt(0, 1.2, 0);
+
+      const sunColor = "#ffe8c7";
+      const key = new THREE.DirectionalLight(sunColor, 2.2);
+      key.position.set(3, 6, 4);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.left = -4;
+      key.shadow.camera.right = 4;
+      key.shadow.camera.top = 6;
+      key.shadow.camera.bottom = -2;
+      key.shadow.bias = -0.0003;
+      scene.add(key);
+      scene.add(new THREE.AmbientLight("#a8c1dd", 0.55));
+      const fill = new THREE.DirectionalLight("#ffc6b2", 0.4);
+      fill.position.set(-4, 3, 2);
+      scene.add(fill);
+
+      // chão (piso de madeira claro)
+      const chaoMat = new THREE.MeshLambertMaterial({ color: "#c7a675", flatShading: true });
+      const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20, 4, 4), chaoMat);
+      chao.rotation.x = -Math.PI / 2;
+      chao.position.y = 0;
+      chao.receiveShadow = true;
+      scene.add(chao);
+
+      // ---------------- Clodomira ----------------
+      // paleta
+      const C = {
+        pele: "#d49774",
+        peleEscuro: "#b47e5d",
+        cabelo: "#3a1f12",
+        batom: "#b4303f",
+        camisa: "#e63946",          // vermelho terra
+        camisaEscuro: "#b02a35",
+        calca: "#2b3a55",           // jeans
+        tenis: "#1a1a1a",
+        tenisSola: "#efe9d9",
+        preto: "#101010",
+        branco: "#f4f0e8",
+        argola: "#e6c15b"
+      };
+
+      const mat = (c, extra = {}) =>
+        new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
+
+      const grupo = new THREE.Group();
+
+      // tronco (cilindro oitavado)
+      const troncoGeo = new THREE.CylinderGeometry(0.42, 0.38, 0.9, 8, 1);
+      const tronco = new THREE.Mesh(troncoGeo, mat(C.camisa));
+      tronco.position.y = 1.15;
+      tronco.castShadow = true;
+      grupo.add(tronco);
+
+      // decote em V (triângulo mais escuro)
+      const decoteGeo = new THREE.ConeGeometry(0.18, 0.32, 3);
+      const decote = new THREE.Mesh(decoteGeo, mat(C.camisaEscuro));
+      decote.position.set(0, 1.5, 0.37);
+      decote.rotation.x = Math.PI;
+      decote.rotation.y = Math.PI / 2;
+      grupo.add(decote);
+
+      // quadril
+      const quadril = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.5), mat(C.calca));
+      quadril.position.y = 0.72;
+      quadril.castShadow = true;
+      grupo.add(quadril);
+
+      // pernas
+      const pernaGeo = new THREE.CylinderGeometry(0.17, 0.15, 0.7, 6);
+      [-0.19, 0.19].forEach((x) => {
+        const p = new THREE.Mesh(pernaGeo, mat(C.calca));
+        p.position.set(x, 0.3, 0);
+        p.castShadow = true;
+        grupo.add(p);
+      });
+
+      // tênis
+      [-0.19, 0.19].forEach((x) => {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.42), mat(C.tenis));
+        t.position.set(x, -0.08, 0.06);
+        t.castShadow = true;
+        grupo.add(t);
+        const sola = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.44), mat(C.tenisSola));
+        sola.position.set(x, -0.17, 0.06);
+        grupo.add(sola);
+      });
+
+      // braços
+      const bracoGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.78, 6);
+      [-1, 1].forEach((lado) => {
+        const ombro = new THREE.Group();
+        ombro.position.set(lado * 0.48, 1.55, 0);
+        const braco = new THREE.Mesh(bracoGeo, mat(C.camisa));
+        braco.position.y = -0.3;
+        braco.castShadow = true;
+        ombro.add(braco);
+        // mão
+        const mao = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), mat(C.pele));
+        mao.position.y = -0.74;
+        mao.castShadow = true;
+        ombro.add(mao);
+        // relaxa o braço
+        ombro.rotation.z = lado * 0.12;
+        grupo.add(ombro);
+      });
+
+      // pescoço
+      const pesc = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.22, 6), mat(C.pele));
+      pesc.position.y = 1.72;
+      pesc.castShadow = true;
+      grupo.add(pesc);
+
+      // cabeça
+      const cabeca = new THREE.Group();
+      cabeca.position.y = 1.95;
+      grupo.add(cabeca);
+
+      const crânio = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), mat(C.pele));
+      crânio.scale.set(1, 1.05, 0.95);
+      crânio.castShadow = true;
+      cabeca.add(crânio);
+
+      // cabelo: calota com "coque" + franja
+      const coque = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), mat(C.cabelo));
+      coque.position.set(0, 0.32, -0.15);
+      coque.scale.set(1, 1.1, 1);
+      coque.castShadow = true;
+      cabeca.add(coque);
+
+      const topo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.44, 10, 8, 0, Math.PI * 2, 0, Math.PI / 1.7),
+        mat(C.cabelo)
+      );
+      topo.position.y = 0.04;
+      topo.castShadow = true;
+      cabeca.add(topo);
+
+      // franja (pequena no canto)
+      const franja = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), mat(C.cabelo));
+      franja.position.set(-0.08, 0.3, 0.33);
+      franja.rotation.z = -0.25;
+      cabeca.add(franja);
+
+      // olhos (esferinhas)
+      const olhoGeo = new THREE.SphereGeometry(0.038, 6, 5);
+      [-0.13, 0.13].forEach((x) => {
+        const o = new THREE.Mesh(olhoGeo, mat(C.preto));
+        o.position.set(x, 0.08, 0.38);
+        cabeca.add(o);
+      });
+
+      // sobrancelhas retas, neutras
+      [-0.13, 0.13].forEach((x) => {
+        const sb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.03), mat(C.cabelo));
+        sb.position.set(x, 0.16, 0.38);
+        cabeca.add(sb);
+      });
+
+      // boca pequena, reta (impassível)
+      const boca = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.028, 0.025), mat(C.batom));
+      boca.position.set(0, -0.09, 0.4);
+      cabeca.add(boca);
+
+      // bochecha rosada bem sutil
+      [-0.22, 0.22].forEach((x) => {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), mat("#e4a085", { transparent: true, opacity: 0.6 }));
+        b.scale.set(1, 0.6, 0.3);
+        b.position.set(x, -0.02, 0.36);
+        cabeca.add(b);
+      });
+
+      // argolas (brincos)
+      [-1, 1].forEach((lado) => {
+        const g = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12), mat(C.argola));
+        g.position.set(lado * 0.38, -0.08, 0);
+        g.rotation.y = Math.PI / 2;
+        cabeca.add(g);
+      });
+
+      scene.add(grupo);
+
+      // renderer
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(W, H);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      document.body.appendChild(renderer.domElement);
+
+      // câmeras / ângulos
+      const VIEWS = {
+        frente: {
+          camPos: [0, 1.55, 4.2],
+          camLook: [0, 1.25, 0],
+          rotY: 0
+        },
+        perfil: {
+          camPos: [3.6, 1.55, 1.8],
+          camLook: [0, 1.25, 0],
+          rotY: 0
+        },
+        close: {
+          camPos: [0, 2.0, 2.3],
+          camLook: [0, 1.95, 0],
+          rotY: 0
+        }
+      };
+
+      function render(viewName) {
+        const v = VIEWS[viewName];
+        cam.position.set(...v.camPos);
+        cam.lookAt(...v.camLook);
+        grupo.rotation.y = v.rotY;
+        renderer.render(scene, cam);
+      }
+
+      window.render = render;
+      window.ready = true;
+      // render inicial pra garantir primeira pintura
+      render("frente");
+    </script>
+  </body>
+</html>
