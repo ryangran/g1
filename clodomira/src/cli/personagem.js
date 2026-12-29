@@ -23,7 +23,7 @@ async function main() {
   await page.waitForFunction(() => window.ready === true, { timeout: 15000 });
   await page.waitForTimeout(400);
 
-  for (const view of ["frente", "perfil", "close"]) {
+  for (const view of ["frente", "perfil", "close", "tres_quartos"]) {
     await page.evaluate((v) => window.render(v), view);
     await page.waitForTimeout(300);
     const file = path.join(saida, `clodomira-${view}.png`);

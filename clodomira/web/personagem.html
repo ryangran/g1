@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <style>
-      html, body { margin: 0; padding: 0; background: #e8d9c4; overflow: hidden; }
+      html, body { margin: 0; padding: 0; background: #d8d4ce; overflow: hidden; }
       canvas { display: block; }
     </style>
     <script type="importmap">
@@ -16,196 +16,485 @@
 
       const W = 1080, H = 1920;
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#e8d9c4");
+      scene.background = new THREE.Color("#dcd7cf");
 
       const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
-      cam.position.set(0, 1.4, 5.8);
-      cam.lookAt(0, 1.2, 0);
 
-      const sunColor = "#ffe8c7";
-      const key = new THREE.DirectionalLight(sunColor, 2.2);
-      key.position.set(3, 6, 4);
+      // luz
+      const key = new THREE.DirectionalLight("#ffeccf", 1.6);
+      key.position.set(3, 7, 4);
       key.castShadow = true;
-      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.mapSize.set(2048, 2048);
       key.shadow.camera.left = -4;
       key.shadow.camera.right = 4;
-      key.shadow.camera.top = 6;
+      key.shadow.camera.top = 7;
       key.shadow.camera.bottom = -2;
-      key.shadow.bias = -0.0003;
+      key.shadow.camera.near = 0.5;
+      key.shadow.camera.far = 20;
+      key.shadow.bias = -0.0002;
       scene.add(key);
-      scene.add(new THREE.AmbientLight("#a8c1dd", 0.55));
-      const fill = new THREE.DirectionalLight("#ffc6b2", 0.4);
-      fill.position.set(-4, 3, 2);
-      scene.add(fill);
+      scene.add(new THREE.AmbientLight("#c9d4e2", 0.9));
+      const rim = new THREE.DirectionalLight("#ffd1b0", 0.5);
+      rim.position.set(-3, 4, -2);
+      scene.add(rim);
 
-      // chão (piso de madeira claro)
-      const chaoMat = new THREE.MeshLambertMaterial({ color: "#c7a675", flatShading: true });
-      const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 20, 4, 4), chaoMat);
+      // chão
+      const chao = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.MeshLambertMaterial({ color: "#c7c2b9", flatShading: true })
+      );
       chao.rotation.x = -Math.PI / 2;
-      chao.position.y = 0;
       chao.receiveShadow = true;
       scene.add(chao);
 
-      // ---------------- Clodomira ----------------
       // paleta
       const C = {
-        pele: "#d49774",
-        peleEscuro: "#b47e5d",
-        cabelo: "#3a1f12",
-        batom: "#b4303f",
-        camisa: "#e63946",          // vermelho terra
-        camisaEscuro: "#b02a35",
-        calca: "#2b3a55",           // jeans
-        tenis: "#1a1a1a",
-        tenisSola: "#efe9d9",
-        preto: "#101010",
-        branco: "#f4f0e8",
-        argola: "#e6c15b"
+        pele: "#eac6a3",
+        peleSombra: "#c99d7a",
+        madeira: "#d9b485",
+        madeiraEscura: "#a37a4a",
+        cabelo: "#f3c518",
+        cabeloSombra: "#d6a60a",
+        papelao: "#c9a670",
+        papelaoClaro: "#d7b985",
+        jaqueta1: "#7d9ab3",
+        jaqueta2: "#a58668",
+        jaqueta3: "#c8724f",
+        cracha: "#f4efe6",
+        cordao: "#1f5fbf",
+        preto: "#141414",
+        branco: "#f0ebe0",
+        oculosVidro: "#5a3a22",
+        oculosArm: "#443020",
+        rosa: "#e58a8a",
+        boca: "#b24444"
       };
 
       const mat = (c, extra = {}) =>
         new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
 
       const grupo = new THREE.Group();
+      scene.add(grupo);
 
-      // tronco (cilindro oitavado)
-      const troncoGeo = new THREE.CylinderGeometry(0.42, 0.38, 0.9, 8, 1);
-      const tronco = new THREE.Mesh(troncoGeo, mat(C.camisa));
-      tronco.position.y = 1.15;
-      tronco.castShadow = true;
-      grupo.add(tronco);
+      // ============================================================
+      // CORPO: caixa de papelão
+      // ============================================================
+      const TORSO_W = 1.0, TORSO_H = 1.35, TORSO_D = 0.55;
+      const torso = new THREE.Mesh(
+        new THREE.BoxGeometry(TORSO_W, TORSO_H, TORSO_D),
+        mat(C.papelao)
+      );
+      torso.position.y = 1.5;
+      torso.castShadow = true;
+      torso.receiveShadow = true;
+      grupo.add(torso);
 
-      // decote em V (triângulo mais escuro)
-      const decoteGeo = new THREE.ConeGeometry(0.18, 0.32, 3);
-      const decote = new THREE.Mesh(decoteGeo, mat(C.camisaEscuro));
-      decote.position.set(0, 1.5, 0.37);
-      decote.rotation.x = Math.PI;
-      decote.rotation.y = Math.PI / 2;
-      grupo.add(decote);
-
-      // quadril
-      const quadril = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.5), mat(C.calca));
-      quadril.position.y = 0.72;
-      quadril.castShadow = true;
-      grupo.add(quadril);
-
-      // pernas
-      const pernaGeo = new THREE.CylinderGeometry(0.17, 0.15, 0.7, 6);
-      [-0.19, 0.19].forEach((x) => {
-        const p = new THREE.Mesh(pernaGeo, mat(C.calca));
-        p.position.set(x, 0.3, 0);
-        p.castShadow = true;
-        grupo.add(p);
+      // detalhes "pintados" na jaqueta: patchwork quadrados
+      const patches = [
+        { x: -0.28, y: 0.2, w: 0.36, h: 0.4, c: C.jaqueta1 },
+        { x: 0.22, y: 0.1, w: 0.28, h: 0.32, c: C.jaqueta2 },
+        { x: -0.2, y: -0.35, w: 0.3, h: 0.28, c: C.jaqueta3 },
+        { x: 0.26, y: -0.3, w: 0.26, h: 0.3, c: C.jaqueta2 },
+        { x: -0.35, y: -0.1, w: 0.14, h: 0.12, c: C.jaqueta3 },
+      ];
+      patches.forEach((p) => {
+        const panel = new THREE.Mesh(
+          new THREE.BoxGeometry(p.w, p.h, 0.02),
+          mat(p.c)
+        );
+        panel.position.set(p.x, 1.5 + p.y, TORSO_D / 2 + 0.01);
+        grupo.add(panel);
       });
 
-      // tênis
-      [-0.19, 0.19].forEach((x) => {
-        const t = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.42), mat(C.tenis));
-        t.position.set(x, -0.08, 0.06);
-        t.castShadow = true;
-        grupo.add(t);
-        const sola = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.44), mat(C.tenisSola));
-        sola.position.set(x, -0.17, 0.06);
-        grupo.add(sola);
-      });
-
-      // braços
-      const bracoGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.78, 6);
+      // gola da jaqueta (triângulos nas costas do pescoço)
       [-1, 1].forEach((lado) => {
-        const ombro = new THREE.Group();
-        ombro.position.set(lado * 0.48, 1.55, 0);
-        const braco = new THREE.Mesh(bracoGeo, mat(C.camisa));
-        braco.position.y = -0.3;
-        braco.castShadow = true;
-        ombro.add(braco);
-        // mão
-        const mao = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), mat(C.pele));
-        mao.position.y = -0.74;
-        mao.castShadow = true;
-        ombro.add(mao);
-        // relaxa o braço
-        ombro.rotation.z = lado * 0.12;
-        grupo.add(ombro);
+        const gola = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.2, 0.04),
+          mat(C.jaqueta2)
+        );
+        gola.position.set(lado * 0.2, 2.1, TORSO_D / 2 + 0.01);
+        gola.rotation.z = lado * 0.25;
+        grupo.add(gola);
       });
 
-      // pescoço
-      const pesc = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.22, 6), mat(C.pele));
-      pesc.position.y = 1.72;
-      pesc.castShadow = true;
-      grupo.add(pesc);
+      // cinto marrom na parte de baixo
+      const cinto = new THREE.Mesh(
+        new THREE.BoxGeometry(TORSO_W + 0.04, 0.09, TORSO_D + 0.04),
+        mat("#5a3a22")
+      );
+      cinto.position.y = 0.88;
+      grupo.add(cinto);
+      const fivela = new THREE.Mesh(
+        new THREE.BoxGeometry(0.1, 0.08, 0.02),
+        mat("#c9a84a")
+      );
+      fivela.position.set(0, 0.88, TORSO_D / 2 + 0.02);
+      grupo.add(fivela);
 
-      // cabeça
-      const cabeca = new THREE.Group();
-      cabeca.position.y = 1.95;
-      grupo.add(cabeca);
-
-      const crânio = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), mat(C.pele));
-      crânio.scale.set(1, 1.05, 0.95);
-      crânio.castShadow = true;
-      cabeca.add(crânio);
-
-      // cabelo: calota com "coque" + franja
-      const coque = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), mat(C.cabelo));
-      coque.position.set(0, 0.32, -0.15);
-      coque.scale.set(1, 1.1, 1);
-      coque.castShadow = true;
-      cabeca.add(coque);
-
-      const topo = new THREE.Mesh(
-        new THREE.SphereGeometry(0.44, 10, 8, 0, Math.PI * 2, 0, Math.PI / 1.7),
+      // cordão azul com crachá
+      const cordaoEsq = new THREE.Mesh(
+        new THREE.BoxGeometry(0.025, 0.55, 0.02),
+        mat(C.cordao)
+      );
+      cordaoEsq.position.set(-0.17, 2.0, TORSO_D / 2 + 0.03);
+      cordaoEsq.rotation.z = -0.15;
+      grupo.add(cordaoEsq);
+      const cordaoDir = cordaoEsq.clone();
+      cordaoDir.position.x = 0.17;
+      cordaoDir.rotation.z = 0.15;
+      grupo.add(cordaoDir);
+      // crachá
+      const cracha = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.28, 0.03),
+        mat(C.cracha)
+      );
+      cracha.position.set(0, 1.6, TORSO_D / 2 + 0.04);
+      cracha.castShadow = true;
+      grupo.add(cracha);
+      // foto do crachá
+      const fotoCracha = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.14, 0.01),
         mat(C.cabelo)
       );
-      topo.position.y = 0.04;
-      topo.castShadow = true;
-      cabeca.add(topo);
+      fotoCracha.position.set(0, 1.65, TORSO_D / 2 + 0.06);
+      grupo.add(fotoCracha);
+      const nomeCracha = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.03, 0.01),
+        mat("#c9c3b8")
+      );
+      nomeCracha.position.set(0, 1.52, TORSO_D / 2 + 0.06);
+      grupo.add(nomeCracha);
 
-      // franja (pequena no canto)
-      const franja = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), mat(C.cabelo));
-      franja.position.set(-0.08, 0.3, 0.33);
-      franja.rotation.z = -0.25;
-      cabeca.add(franja);
+      // ============================================================
+      // PESCOÇO: cilindro de madeira
+      // ============================================================
+      const pescoco = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.26, 10),
+        mat(C.madeira)
+      );
+      pescoco.position.y = 2.3;
+      pescoco.castShadow = true;
+      grupo.add(pescoco);
 
-      // olhos (esferinhas)
-      const olhoGeo = new THREE.SphereGeometry(0.038, 6, 5);
-      [-0.13, 0.13].forEach((x) => {
-        const o = new THREE.Mesh(olhoGeo, mat(C.preto));
-        o.position.set(x, 0.08, 0.38);
-        cabeca.add(o);
+      // ============================================================
+      // CABEÇA: esfera cor de pele
+      // ============================================================
+      const cabeca = new THREE.Group();
+      cabeca.position.y = 2.75;
+      grupo.add(cabeca);
+
+      const cranio = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 12, 10),
+        mat(C.pele)
+      );
+      cranio.scale.set(1, 1.05, 1);
+      cranio.castShadow = true;
+      cabeca.add(cranio);
+
+      // cabelo amarelo em pedaços angulares (clusters de cones/boxes)
+      const tufos = [
+        // em cima
+        { x: 0, y: 0.45, z: 0, s: 0.38, rx: 0, rz: 0, color: C.cabelo },
+        { x: -0.15, y: 0.42, z: 0.15, s: 0.28, rx: 0.3, rz: -0.4, color: C.cabelo },
+        { x: 0.18, y: 0.4, z: 0.12, s: 0.3, rx: 0.2, rz: 0.5, color: C.cabeloSombra },
+        { x: 0.1, y: 0.48, z: -0.15, s: 0.34, rx: -0.3, rz: 0.2, color: C.cabelo },
+        { x: -0.2, y: 0.42, z: -0.1, s: 0.3, rx: -0.2, rz: -0.3, color: C.cabeloSombra },
+        // laterais
+        { x: -0.48, y: 0.1, z: 0.05, s: 0.3, rx: 0, rz: -1.2, color: C.cabelo },
+        { x: -0.5, y: -0.08, z: -0.05, s: 0.26, rx: 0.2, rz: -1.4, color: C.cabeloSombra },
+        { x: 0.48, y: 0.1, z: 0.05, s: 0.3, rx: 0, rz: 1.2, color: C.cabelo },
+        { x: 0.5, y: -0.08, z: -0.05, s: 0.26, rx: 0.2, rz: 1.4, color: C.cabeloSombra },
+        { x: -0.42, y: 0.32, z: -0.15, s: 0.28, rx: -0.5, rz: -0.8, color: C.cabelo },
+        { x: 0.42, y: 0.32, z: -0.15, s: 0.28, rx: -0.5, rz: 0.8, color: C.cabelo },
+        // atrás da cabeça
+        { x: 0, y: 0.2, z: -0.45, s: 0.34, rx: 1.3, rz: 0, color: C.cabeloSombra },
+        { x: -0.25, y: 0.15, z: -0.42, s: 0.28, rx: 1.3, rz: -0.3, color: C.cabelo },
+        { x: 0.25, y: 0.15, z: -0.42, s: 0.28, rx: 1.3, rz: 0.3, color: C.cabelo },
+        // franja bagunçada na frente
+        { x: -0.12, y: 0.35, z: 0.35, s: 0.24, rx: 0.7, rz: -0.6, color: C.cabelo },
+        { x: 0.08, y: 0.38, z: 0.38, s: 0.22, rx: 0.5, rz: 0.4, color: C.cabeloSombra },
+        { x: -0.3, y: 0.3, z: 0.28, s: 0.22, rx: 0.6, rz: -1.0, color: C.cabelo },
+      ];
+      tufos.forEach((t) => {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(t.s * 0.45, t.s, 4),
+          mat(t.color)
+        );
+        cone.position.set(t.x, t.y, t.z);
+        cone.rotation.set(t.rx, 0, t.rz);
+        cone.castShadow = true;
+        cabeca.add(cone);
       });
 
-      // sobrancelhas retas, neutras
-      [-0.13, 0.13].forEach((x) => {
-        const sb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.022, 0.03), mat(C.cabelo));
-        sb.position.set(x, 0.16, 0.38);
+      // sobrancelhas arqueadas (esféricas)
+      [-0.16, 0.16].forEach((x, i) => {
+        const sb = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.03, 0.03),
+          mat("#2a1810")
+        );
+        sb.position.set(x, 0.17, 0.42);
+        sb.rotation.z = (x < 0 ? -1 : 1) * 0.15;
         cabeca.add(sb);
       });
 
-      // boca pequena, reta (impassível)
-      const boca = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.028, 0.025), mat(C.batom));
-      boca.position.set(0, -0.09, 0.4);
-      cabeca.add(boca);
+      // olhos: esferas brancas grandes + pupilas pretas (estilo "crazed")
+      [-0.15, 0.15].forEach((x) => {
+        const olhoBase = new THREE.Mesh(
+          new THREE.SphereGeometry(0.1, 10, 8),
+          mat(C.branco)
+        );
+        olhoBase.position.set(x, 0.05, 0.4);
+        olhoBase.scale.set(1, 1.05, 0.5);
+        cabeca.add(olhoBase);
+        const pupila = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 8, 6),
+          mat(C.preto)
+        );
+        pupila.position.set(x, 0.05, 0.46);
+        pupila.scale.set(1, 1, 0.5);
+        cabeca.add(pupila);
+        // reflexo
+        const refl = new THREE.Mesh(
+          new THREE.SphereGeometry(0.014, 6, 4),
+          mat(C.branco)
+        );
+        refl.position.set(x + 0.02, 0.08, 0.5);
+        cabeca.add(refl);
+      });
 
-      // bochecha rosada bem sutil
-      [-0.22, 0.22].forEach((x) => {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), mat("#e4a085", { transparent: true, opacity: 0.6 }));
-        b.scale.set(1, 0.6, 0.3);
-        b.position.set(x, -0.02, 0.36);
+      // bochechas rosadas
+      [-0.27, 0.27].forEach((x) => {
+        const b = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 8, 6),
+          mat(C.rosa, { transparent: true, opacity: 0.75 })
+        );
+        b.scale.set(1, 0.65, 0.25);
+        b.position.set(x, -0.06, 0.38);
         cabeca.add(b);
       });
 
-      // argolas (brincos)
-      [-1, 1].forEach((lado) => {
-        const g = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 12), mat(C.argola));
-        g.position.set(lado * 0.38, -0.08, 0);
-        g.rotation.y = Math.PI / 2;
-        cabeca.add(g);
-      });
+      // boca: sorriso aberto (meia circunferência)
+      const bocaArco = new THREE.Mesh(
+        new THREE.TorusGeometry(0.1, 0.028, 6, 14, Math.PI),
+        mat(C.boca)
+      );
+      bocaArco.position.set(0, -0.1, 0.42);
+      bocaArco.rotation.z = Math.PI;
+      cabeca.add(bocaArco);
+      // dentes (bloco branco dentro)
+      const dentes = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.055, 0.02),
+        mat(C.branco)
+      );
+      dentes.position.set(0, -0.11, 0.42);
+      cabeca.add(dentes);
 
-      scene.add(grupo);
+      // nariz (pequena bolinha)
+      const nariz = new THREE.Mesh(
+        new THREE.SphereGeometry(0.035, 6, 5),
+        mat(C.peleSombra)
+      );
+      nariz.position.set(0, 0.0, 0.47);
+      cabeca.add(nariz);
+
+      // óculos de aviador no topo da cabeça
+      const oculos = new THREE.Group();
+      oculos.position.set(0, 0.38, 0.18);
+      oculos.rotation.x = -0.9;
+      oculos.rotation.z = 0.12;
+      cabeca.add(oculos);
+      [-1, 1].forEach((lado) => {
+        const aro = new THREE.Mesh(
+          new THREE.TorusGeometry(0.09, 0.014, 6, 16),
+          mat(C.oculosArm)
+        );
+        aro.position.set(lado * 0.1, 0, 0);
+        oculos.add(aro);
+        const vidro = new THREE.Mesh(
+          new THREE.CircleGeometry(0.075, 12),
+          mat(C.oculosVidro)
+        );
+        vidro.position.set(lado * 0.1, 0, 0.005);
+        oculos.add(vidro);
+      });
+      // ponte dos óculos
+      const ponte = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.018, 0.012),
+        mat(C.oculosArm)
+      );
+      oculos.add(ponte);
+      // cinta por trás
+      const cinta = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.014, 4, 12, Math.PI),
+        mat(C.oculosArm)
+      );
+      cinta.rotation.y = Math.PI / 2;
+      cinta.rotation.z = Math.PI;
+      cinta.position.set(0, 0.02, -0.1);
+      oculos.add(cinta);
+
+      // clipe de cabelo rosa
+      const clip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.03, 0.03),
+        mat("#e88bb0")
+      );
+      clip.position.set(0.42, 0.18, -0.18);
+      cabeca.add(clip);
+
+      // ============================================================
+      // BRAÇOS: cilindros + esferas (manequim)
+      // ============================================================
+      function braco(lado) {
+        const g = new THREE.Group();
+        g.position.set(lado * (TORSO_W / 2 + 0.12), 2.08, 0);
+
+        // ombro
+        const ombro = new THREE.Mesh(
+          new THREE.SphereGeometry(0.17, 10, 8),
+          mat(C.madeira)
+        );
+        ombro.castShadow = true;
+        g.add(ombro);
+
+        // braço superior (cilindro)
+        const sup = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.1, 0.1, 0.55, 10),
+          mat(C.madeira)
+        );
+        sup.position.y = -0.37;
+        sup.castShadow = true;
+        g.add(sup);
+
+        // cotovelo
+        const cot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 10, 8),
+          mat(C.madeira)
+        );
+        cot.position.y = -0.7;
+        cot.castShadow = true;
+        g.add(cot);
+
+        // antebraço
+        const ant = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.095, 0.09, 0.55, 10),
+          mat(C.madeira)
+        );
+        ant.position.y = -1.05;
+        ant.castShadow = true;
+        g.add(ant);
+
+        // punho
+        const pun = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 10, 8),
+          mat(C.madeira)
+        );
+        pun.position.y = -1.37;
+        pun.castShadow = true;
+        g.add(pun);
+
+        // mão (bloco com dedos simples)
+        const mao = new THREE.Mesh(
+          new THREE.BoxGeometry(0.19, 0.22, 0.09),
+          mat(C.madeira)
+        );
+        mao.position.y = -1.55;
+        mao.castShadow = true;
+        g.add(mao);
+
+        // pequena inclinação do braço
+        g.rotation.z = lado * 0.08;
+        return g;
+      }
+      grupo.add(braco(-1));
+      grupo.add(braco(1));
+
+      // ============================================================
+      // PERNAS: cilindros segmentados com juntas esféricas
+      // ============================================================
+      function perna(lado, listrada) {
+        const g = new THREE.Group();
+        g.position.set(lado * 0.26, 0.85, 0);
+
+        // quadril
+        const quad = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 10, 8),
+          mat(C.madeira)
+        );
+        quad.castShadow = true;
+        g.add(quad);
+
+        // coxa
+        const coxaCor = listrada ? mkListrada() : mat(C.preto);
+        const coxa = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 0.6, 12),
+          coxaCor
+        );
+        coxa.position.y = -0.4;
+        coxa.castShadow = true;
+        g.add(coxa);
+
+        // joelho
+        const jo = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 10, 8),
+          mat(C.madeira)
+        );
+        jo.position.y = -0.74;
+        jo.castShadow = true;
+        g.add(jo);
+
+        // canela
+        const canelaCor = listrada ? mkListrada() : mat(C.preto);
+        const canela = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.1, 0.55, 12),
+          canelaCor
+        );
+        canela.position.y = -1.08;
+        canela.castShadow = true;
+        g.add(canela);
+
+        // tornozelo
+        const tor = new THREE.Mesh(
+          new THREE.SphereGeometry(0.1, 10, 8),
+          mat(C.madeira)
+        );
+        tor.position.y = -1.38;
+        tor.castShadow = true;
+        g.add(tor);
+
+        // pé
+        const pe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.14, 0.34),
+          mat(C.madeira)
+        );
+        pe.position.set(0, -1.5, 0.08);
+        pe.castShadow = true;
+        g.add(pe);
+
+        return g;
+      }
+
+      function mkListrada() {
+        // material listrado (branco + preto) com CanvasTexture
+        const can = document.createElement("canvas");
+        can.width = 32; can.height = 128;
+        const ctx = can.getContext("2d");
+        for (let y = 0; y < 128; y += 16) {
+          ctx.fillStyle = (y / 16) % 2 ? "#141414" : "#eae3d2";
+          ctx.fillRect(0, y, 32, 16);
+        }
+        const tex = new THREE.CanvasTexture(can);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 1);
+        return new THREE.MeshLambertMaterial({ map: tex, flatShading: true });
+      }
+
+      grupo.add(perna(-1, true));   // perna esquerda listrada
+      grupo.add(perna(1, false));   // direita escura
 
       // renderer
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setSize(W, H);
+      renderer.setPixelRatio(1);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -213,21 +502,26 @@
       renderer.toneMappingExposure = 1.05;
       document.body.appendChild(renderer.domElement);
 
-      // câmeras / ângulos
+      // câmeras
       const VIEWS = {
         frente: {
-          camPos: [0, 1.55, 4.2],
-          camLook: [0, 1.25, 0],
+          camPos: [0, 1.95, 7.2],
+          camLook: [0, 1.5, 0],
           rotY: 0
         },
         perfil: {
-          camPos: [3.6, 1.55, 1.8],
-          camLook: [0, 1.25, 0],
+          camPos: [6.5, 1.95, 2.0],
+          camLook: [0, 1.5, 0],
           rotY: 0
         },
         close: {
-          camPos: [0, 2.0, 2.3],
-          camLook: [0, 1.95, 0],
+          camPos: [0, 2.85, 2.3],
+          camLook: [0, 2.78, 0],
+          rotY: 0
+        },
+        tres_quartos: {
+          camPos: [3.5, 1.95, 5.5],
+          camLook: [0, 1.5, 0],
           rotY: 0
         }
       };
@@ -239,10 +533,8 @@
         grupo.rotation.y = v.rotY;
         renderer.render(scene, cam);
       }
-
       window.render = render;
       window.ready = true;
-      // render inicial pra garantir primeira pintura
       render("frente");
     </script>
   </body>
