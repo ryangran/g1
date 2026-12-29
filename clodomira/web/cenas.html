@@ -1,0 +1,599 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; padding: 0; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from "three";
+
+      const W = 1080, H = 1920;
+
+      // ================================================================
+      // Paleta
+      // ================================================================
+      const COR = {
+        pele_clo: "#e8b78e",
+        pele_moco: "#d8a16f",
+        pele_tia: "#e3b791",
+        cabelo_clo: "#4a2f1e",
+        cabelo_moco: "#2a1a10",
+        cabelo_tia: "#9b8572",
+        preto: "#1a1a1a",
+        branco: "#f4efe3",
+        pupila: "#141414",
+        boca: "#b24040",
+        sobrancelha: "#2a1810",
+        bochecha: "#e58484",
+        blusa_clo: "#d9b03a",
+        vestido_branco: "#f2ebd8",
+        camisa_moco: "#4a6a95",
+        jeans: "#2f4b73",
+        tenis_clo: "#f0ebe0",
+        tenisSola: "#1a1a1a",
+      };
+
+      const mat = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
+      const basic = (c) => new THREE.MeshBasicMaterial({ color: c });
+
+      // ================================================================
+      // Personagem genérico (Clodomira + variações)
+      // opts: { pele, cabelo, blusa, calca, mangaLonga, cabeloComprido }
+      // ================================================================
+      function fazPersonagem(opts = {}) {
+        const O = {
+          pele: COR.pele_clo,
+          cabelo: COR.cabelo_clo,
+          blusa: COR.blusa_clo,
+          calca: COR.jeans,
+          sapato: COR.tenis_clo,
+          mangaLonga: false,
+          cabeloComprido: false,
+          brinco: true,
+          cracha: false,
+          genero: "f",
+          ...opts
+        };
+        const g = new THREE.Group();
+
+        // perna
+        function perna(lado) {
+          const p = new THREE.Group();
+          p.position.set(lado * 0.17, 0, 0);
+          const coxa = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.17, 0.9, 10), mat(O.calca));
+          coxa.position.y = 0.52; coxa.castShadow = true; p.add(coxa);
+          const canela = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.9, 10), mat(O.calca));
+          canela.position.y = -0.4; canela.castShadow = true; p.add(canela);
+          const tenis = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.44), mat(O.sapato));
+          tenis.position.set(0, -0.96, 0.08); tenis.castShadow = true; p.add(tenis);
+          const sola = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.46), mat(COR.tenisSola));
+          sola.position.set(0, -1.07, 0.08); p.add(sola);
+          return p;
+        }
+        g.add(perna(-1)); g.add(perna(1));
+
+        // quadril
+        const quadril = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.3, 0.46), mat(O.calca));
+        quadril.position.y = 1.08; quadril.castShadow = true; g.add(quadril);
+
+        // tronco
+        const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.95, 12), mat(O.blusa));
+        tronco.position.y = 1.78; tronco.castShadow = true; g.add(tronco);
+
+        // braços
+        function braco(lado) {
+          const b = new THREE.Group();
+          b.position.set(lado * 0.46, 2.2, 0);
+          const ombro = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat(O.blusa));
+          b.add(ombro);
+          const manga = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.14, O.mangaLonga ? 0.9 : 0.3, 10),
+            mat(O.blusa)
+          );
+          manga.position.y = O.mangaLonga ? -0.47 : -0.17;
+          manga.castShadow = true;
+          b.add(manga);
+          if (!O.mangaLonga) {
+            const braco = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.9, 10), mat(O.pele));
+            braco.position.y = -0.76; braco.castShadow = true; b.add(braco);
+          }
+          const mao = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), mat(O.pele));
+          mao.scale.set(1, 1.2, 0.65);
+          mao.position.y = -1.3; mao.castShadow = true; b.add(mao);
+          b.rotation.z = lado * 0.1;
+          return b;
+        }
+        g.add(braco(-1)); g.add(braco(1));
+
+        // pescoço
+        const pescoco = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 10), mat(O.pele));
+        pescoco.position.y = 2.38; pescoco.castShadow = true; g.add(pescoco);
+
+        // cabeça
+        const cabeca = new THREE.Group();
+        cabeca.position.y = 2.82; g.add(cabeca);
+
+        const cranio = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 14), basic(O.pele));
+        cranio.scale.set(1, 1.08, 0.95);
+        cabeca.add(cranio);
+
+        const queixo = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), basic(O.pele));
+        queixo.position.set(0, -0.3, 0.1); queixo.scale.set(1, 0.7, 0.8);
+        cabeca.add(queixo);
+
+        // orelhas
+        [-1, 1].forEach((lado) => {
+          const or = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), mat(O.pele));
+          or.scale.set(0.5, 1, 1); or.position.set(lado * 0.4, -0.02, 0);
+          cabeca.add(or);
+          if (O.brinco) {
+            const br = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 5), mat("#e8c04a"));
+            br.position.set(lado * 0.42, -0.08, 0);
+            cabeca.add(br);
+          }
+        });
+
+        // cabelo
+        const calota = new THREE.Mesh(
+          new THREE.SphereGeometry(0.46, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          mat(O.cabelo)
+        );
+        calota.scale.set(1.1, 1.05, 0.95);
+        calota.position.set(0, 0.06, -0.08);
+        cabeca.add(calota);
+        const calotaInterna = new THREE.Mesh(
+          new THREE.SphereGeometry(0.43, 16, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.15),
+          mat(O.cabelo)
+        );
+        calotaInterna.position.set(0, 0.06, -0.08);
+        calotaInterna.scale.set(1.08, 1.05, 0.95);
+        cabeca.add(calotaInterna);
+
+        if (O.cabeloComprido) {
+          const comprido = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.6, 0.28), mat(O.cabelo));
+          comprido.position.set(0, -0.3, -0.15);
+          cabeca.add(comprido);
+        }
+
+        // rosto
+        [-0.14, 0.14].forEach((x) => {
+          const sb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.028, 0.025), mat(COR.sobrancelha));
+          sb.position.set(x, 0.14, 0.4);
+          sb.rotation.z = (x < 0 ? -1 : 1) * 0.1;
+          cabeca.add(sb);
+        });
+        [-0.13, 0.13].forEach((x) => {
+          const olho = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), basic(COR.branco));
+          olho.scale.set(1, 0.9, 0.4); olho.position.set(x, 0.05, 0.4);
+          cabeca.add(olho);
+          const pupila = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), basic(COR.pupila));
+          pupila.position.set(x, 0.05, 0.44);
+          pupila.scale.set(1, 1, 0.4);
+          cabeca.add(pupila);
+        });
+        const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), mat(O.pele));
+        nariz.scale.set(1, 0.9, 0.9);
+        nariz.position.set(0, -0.03, 0.48);
+        cabeca.add(nariz);
+        [-0.22, 0.22].forEach((x) => {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), basic(COR.bochecha));
+          b.scale.set(1, 0.55, 0.22);
+          b.position.set(x, -0.1, 0.38);
+          cabeca.add(b);
+        });
+        const bocaBarra = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.02), basic(COR.boca));
+        bocaBarra.position.set(0, -0.18, 0.44);
+        cabeca.add(bocaBarra);
+
+        // bigode se masculino
+        if (O.genero === "m") {
+          const bigode = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.025), mat(O.cabelo));
+          bigode.position.set(0, -0.14, 0.44);
+          cabeca.add(bigode);
+        }
+
+        g.userData.cabeca = cabeca;
+        return g;
+      }
+
+      // ================================================================
+      // CENAS
+      // ================================================================
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+
+      // luzes padrão
+      function luzes() {
+        const key = new THREE.DirectionalLight("#ffeccf", 1.6);
+        key.position.set(3, 8, 5);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+        key.shadow.camera.top = 7; key.shadow.camera.bottom = -2;
+        key.shadow.camera.near = 0.5; key.shadow.camera.far = 25;
+        key.shadow.bias = -0.0002;
+        scene.add(key);
+        scene.add(new THREE.AmbientLight("#f5e8d0", 1.1));
+        const fill = new THREE.DirectionalLight("#ffd1b0", 0.35);
+        fill.position.set(-4, 4, 2);
+        scene.add(fill);
+      }
+
+      function chao(cor) {
+        const c = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mat(cor));
+        c.rotation.x = -Math.PI / 2; c.receiveShadow = true;
+        return c;
+      }
+
+      // -------- cenário: RESTAURANTE --------
+      function mesaRestaurante() {
+        const g = new THREE.Group();
+        const tampo = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.2), mat("#5a3c20"));
+        tampo.position.y = 0.95; tampo.castShadow = true; tampo.receiveShadow = true;
+        g.add(tampo);
+        // toalha branca
+        const toalha = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.02, 1.35), mat("#f0e9d8"));
+        toalha.position.y = 1.01;
+        g.add(toalha);
+        // 4 pernas
+        [[-0.78, 0.5], [0.78, 0.5], [-0.78, -0.5], [0.78, -0.5]].forEach(([x, z]) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), mat("#3a2514"));
+          p.position.set(x, 0.45, z);
+          p.castShadow = true;
+          g.add(p);
+        });
+        // taças (dois cilindros com cone)
+        [-0.4, 0.4].forEach((x) => {
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.05, 0.3, 8), mat("#c7deef", { transparent: true, opacity: 0.6 }));
+          t.position.set(x, 1.16, 0);
+          g.add(t);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 8), mat("#aac3d4"));
+          base.position.set(x, 1.01, 0);
+          g.add(base);
+        });
+        // vela no centro
+        const vela = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.18, 8), mat("#f4e9c2"));
+        vela.position.set(0, 1.1, 0);
+        g.add(vela);
+        return g;
+      }
+
+      function cadeira(x, z, cor = "#4a2d18") {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        const assento = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.55), mat(cor));
+        assento.position.y = 0.55; assento.castShadow = true;
+        g.add(assento);
+        const encosto = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.8, 0.1), mat(cor));
+        encosto.position.set(0, 0.95, -0.22);
+        encosto.castShadow = true; g.add(encosto);
+        [[-0.2, 0.2], [0.2, 0.2], [-0.2, -0.2], [0.2, -0.2]].forEach(([dx, dz]) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.06), mat(cor));
+          p.position.set(dx, 0.28, dz);
+          g.add(p);
+        });
+        return g;
+      }
+
+      function cenaRestaurante(opts = {}) {
+        scene.clear();
+        scene.background = new THREE.Color("#2a1a12");
+        luzes();
+        const c = chao("#3a2514"); scene.add(c);
+        // parede atrás
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), mat("#58341a"));
+        parede.position.set(0, 10, -5); scene.add(parede);
+        // quadro na parede
+        const quadro = new THREE.Mesh(new THREE.BoxGeometry(2, 1.5, 0.08), mat("#c9a94a"));
+        quadro.position.set(-3, 3.5, -4.9);
+        scene.add(quadro);
+        // mesa
+        const mesa = mesaRestaurante();
+        scene.add(mesa);
+        // duas cadeiras
+        scene.add(cadeira(0, 1.0));   // frente (vazia ou moço)
+        scene.add(cadeira(0, -1.0));  // atrás (Clodomira)
+        // Clodomira sentada
+        if (opts.clodomira !== false) {
+          const clo = fazPersonagem({ blusa: COR.vestido_branco });
+          clo.position.set(0, 0.5, -1.0);
+          scene.add(clo);
+        }
+        // moço sentado em frente
+        if (opts.moco) {
+          const moco = fazPersonagem({
+            pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+            calca: "#2a2a35", sapato: "#1a1a1a", mangaLonga: true, brinco: false, genero: "m"
+          });
+          moco.position.set(0, 0.5, 1.0);
+          moco.rotation.y = Math.PI;
+          scene.add(moco);
+        }
+      }
+
+      // -------- cenário: BANHEIRO --------
+      function cenaBanheiro(opts = {}) {
+        scene.clear();
+        scene.background = new THREE.Color("#c9d4df");
+        luzes();
+        scene.add(chao("#d8c9b8"));
+        // paredes de azulejo
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), mat("#d8e4ec"));
+        parede.position.set(0, 5, -3); scene.add(parede);
+        // porta
+        const porta = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 0.14), mat("#8a5a2a"));
+        porta.position.set(0, 1.6, -2.85); scene.add(porta);
+        const maca = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat("#c9a94a"));
+        maca.position.set(0.5, 1.55, -2.75); scene.add(maca);
+        if (opts.clodomira !== false) {
+          const clo = fazPersonagem({ blusa: COR.vestido_branco });
+          clo.position.set(0, 0, 0);
+          scene.add(clo);
+        }
+      }
+
+      // -------- cenário: CASA --------
+      function cenaCasa() {
+        scene.clear();
+        scene.background = new THREE.Color("#e8c99c");
+        luzes();
+        scene.add(chao("#b89570"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#e4bb88"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // sofá
+        const sofa = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 0.9), mat("#5a6a7d"));
+        sofa.position.set(0, 0.5, -1);
+        sofa.castShadow = true; scene.add(sofa);
+        const encosto = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 0.3), mat("#4a5a6d"));
+        encosto.position.set(0, 1.1, -1.4); scene.add(encosto);
+        // Clodomira sentada
+        const clo = fazPersonagem({ blusa: "#b53a3a", calca: "#2a2a35" });
+        clo.position.set(0, 0.5, -0.5);
+        scene.add(clo);
+      }
+
+      // -------- cenário: TRABALHO (bolo chegando) --------
+      function cenaTrabalho() {
+        scene.clear();
+        scene.background = new THREE.Color("#c9d4e2");
+        luzes();
+        scene.add(chao("#aaa6a0"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#dcd7cf"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // mesa de escritório
+        const mesa = new THREE.Mesh(new THREE.BoxGeometry(2, 0.1, 1.2), mat("#4a4f5a"));
+        mesa.position.y = 1; mesa.position.z = -1.2; scene.add(mesa);
+        [[-0.85, -0.5], [0.85, -0.5], [-0.85, -1.8], [0.85, -1.8]].forEach(([x, z]) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.08), mat("#2a2a30"));
+          p.position.set(x, 0.5, z); scene.add(p);
+        });
+        // monitor
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.05), mat("#1a1a1a"));
+        mon.position.set(-0.4, 1.4, -1.5); scene.add(mon);
+        // bolo gigante no meio
+        const bolo = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 24), mat("#f4e5b9"));
+        base.position.y = 0; bolo.add(base);
+        const cobert = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 24), mat("#d9a2b2"));
+        cobert.position.y = 0.18; bolo.add(cobert);
+        // texto escrito "TIA" no bolo
+        bolo.position.set(0.4, 1.17, -1.0);
+        scene.add(bolo);
+        // moço em pé olhando o bolo
+        const moco = fazPersonagem({
+          pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+          calca: "#2a2a35", mangaLonga: true, brinco: false, genero: "m"
+        });
+        moco.position.set(-1.0, 0, 0.5);
+        moco.rotation.y = 0.4;
+        scene.add(moco);
+      }
+
+      // -------- cenário: BATIZADO --------
+      function cenaBatizado() {
+        scene.clear();
+        scene.background = new THREE.Color("#d9c99c");
+        luzes();
+        scene.add(chao("#7a5a3a"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#e4cf9c"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // cruz
+        const cv = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2, 0.1), mat("#5a3a22"));
+        cv.position.set(0, 3.5, -3.9); scene.add(cv);
+        const ch = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 0.1), mat("#5a3a22"));
+        ch.position.set(0, 3.9, -3.9); scene.add(ch);
+        // pia batismal (cilindro no meio)
+        const pia = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 0.9, 16), mat("#a8a8a8"));
+        pia.position.set(0, 0.5, -1.5); scene.add(pia);
+        // Clodomira madrinha
+        const clo = fazPersonagem({ blusa: COR.vestido_branco });
+        clo.position.set(-0.8, 0, 0);
+        scene.add(clo);
+        // moço constrangido do lado
+        const moco = fazPersonagem({
+          pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+          calca: "#2a2a35", mangaLonga: true, brinco: false, genero: "m"
+        });
+        moco.position.set(0.8, 0, 0);
+        scene.add(moco);
+      }
+
+      // -------- cenário: TIA ABRAÇANDO --------
+      function cenaTiaMoco() {
+        scene.clear();
+        scene.background = new THREE.Color("#c9a66a");
+        luzes();
+        scene.add(chao("#4a2d18"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#b58855"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // mesa festa
+        const mesa = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.1, 1.5), mat("#8a5a2a"));
+        mesa.position.set(1.8, 0.95, -1.5); scene.add(mesa);
+        // balão
+        [-0.5, -1.2, -2.0].forEach((x, i) => {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(["#d64a4a", "#4a9ad6", "#d6c04a"][i]));
+          b.position.set(x, 3.5, -2.5); scene.add(b);
+        });
+        // tia
+        const tia = fazPersonagem({
+          pele: COR.pele_tia, cabelo: COR.cabelo_tia, blusa: "#d08b2a", calca: "#5a3a22",
+          mangaLonga: true, cabeloComprido: false, brinco: true
+        });
+        tia.position.set(-1.0, 0, 0);
+        scene.add(tia);
+        // moço
+        const moco = fazPersonagem({
+          pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+          calca: "#2a2a35", mangaLonga: true, brinco: false, genero: "m"
+        });
+        moco.position.set(0.5, 0, 0);
+        scene.add(moco);
+      }
+
+      // -------- cenário: CARTÓRIO --------
+      function cenaCartorio() {
+        scene.clear();
+        scene.background = new THREE.Color("#d8d4ce");
+        luzes();
+        scene.add(chao("#aaa6a0"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#e0dcd0"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // balcão alto
+        const balcao = new THREE.Mesh(new THREE.BoxGeometry(3, 1.3, 0.8), mat("#6a4a2a"));
+        balcao.position.set(0, 0.65, -0.8); scene.add(balcao);
+        const tampoBalcao = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 1.0), mat("#4a3020"));
+        tampoBalcao.position.set(0, 1.35, -0.8); scene.add(tampoBalcao);
+        // computador atrás
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.05), mat("#1a1a1a"));
+        mon.position.set(-0.6, 1.8, -1.2); scene.add(mon);
+        // tia atrás do balcão
+        const tia = fazPersonagem({
+          pele: COR.pele_tia, cabelo: COR.cabelo_tia, blusa: "#8a3a3a", calca: "#2a2a35",
+          mangaLonga: true, brinco: true
+        });
+        tia.position.set(0, 0, -1.4);
+        scene.add(tia);
+        // moço na frente do balcão
+        const moco = fazPersonagem({
+          pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+          calca: "#2a2a35", mangaLonga: true, brinco: false, genero: "m"
+        });
+        moco.position.set(0, 0, 0.5);
+        moco.rotation.y = Math.PI;
+        scene.add(moco);
+      }
+
+      // -------- cenário: CLOSE DA CLODOMIRA --------
+      function cenaClose(opts = {}) {
+        scene.clear();
+        scene.background = new THREE.Color(opts.bg || "#e4c99c");
+        luzes();
+        scene.add(chao(opts.chao || "#b89570"));
+        const clo = fazPersonagem({ blusa: opts.blusa || COR.vestido_branco });
+        clo.position.set(0, 0, 0);
+        scene.add(clo);
+      }
+
+      // -------- cenário: MOÇO CLOSE --------
+      function cenaMoco() {
+        scene.clear();
+        scene.background = new THREE.Color("#3a4055");
+        luzes();
+        scene.add(chao("#2a2f3a"));
+        const moco = fazPersonagem({
+          pele: COR.pele_moco, cabelo: COR.cabelo_moco, blusa: COR.camisa_moco,
+          calca: "#2a2a35", mangaLonga: true, brinco: false, genero: "m"
+        });
+        moco.position.set(0, 0, 0);
+        scene.add(moco);
+      }
+
+      // -------- cenário: FESTA ANIVERSÁRIO --------
+      function cenaFesta() {
+        scene.clear();
+        scene.background = new THREE.Color("#c87c3a");
+        luzes();
+        scene.add(chao("#4a2d18"));
+        const parede = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), mat("#a85a24"));
+        parede.position.set(0, 5, -4); scene.add(parede);
+        // balões
+        for (let i = 0; i < 8; i++) {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), mat(["#d64a4a", "#4a9ad6", "#d6c04a", "#4acf6a"][i % 4]));
+          b.position.set(-3 + i * 0.7, 3 + Math.sin(i) * 0.4, -3); scene.add(b);
+        }
+        // várias pessoas simples (bonecos)
+        for (let i = 0; i < 5; i++) {
+          const p = fazPersonagem({
+            pele: ["#e8b78e", "#d8a16f", "#e3b791"][i % 3],
+            cabelo: ["#4a2f1e", "#2a1a10", "#9b8572", "#d9b03a"][i % 4],
+            blusa: ["#d08b2a", "#4a6a95", "#8a3a3a", "#4a9f6a", "#c85858"][i % 5],
+            mangaLonga: i % 2 === 0, brinco: i % 2 === 0, genero: i % 2 ? "m" : "f"
+          });
+          p.position.set(-3 + i * 1.5, 0, -1 + Math.sin(i) * 0.5);
+          p.rotation.y = Math.random() * 0.6 - 0.3;
+          p.scale.set(0.85, 0.85, 0.85);
+          scene.add(p);
+        }
+      }
+
+      // ================================================================
+      // Catálogo de cenas e câmeras
+      // ================================================================
+      const CENAS = {
+        restaurante_mesa:   { f: () => cenaRestaurante({ moco: true }),  cam: [0, 2.3, 4.8], look: [0, 1.6, 0] },
+        restaurante_detalhe: { f: () => cenaRestaurante({ moco: true }), cam: [0.2, 1.6, 2.0], look: [0, 1.0, 0] },
+        restaurante_aberto: { f: () => cenaRestaurante({ moco: false }), cam: [2.5, 3.0, 5.5], look: [0, 1.5, 0] },
+        banheiro_porta:     { f: () => cenaBanheiro(), cam: [0, 2.0, 3.5], look: [0, 1.6, -2] },
+        banheiro_frente:    { f: () => cenaBanheiro(), cam: [0, 2.3, 2.3], look: [0, 1.6, 0] },
+        clodomira_close:    { f: () => cenaClose(), cam: [0, 2.9, 2.1], look: [0, 2.8, 0] },
+        clodomira_close_sorri: { f: () => cenaClose({ blusa: COR.vestido_branco }), cam: [0, 2.9, 2.1], look: [0, 2.8, 0] },
+        clodomira_fala:     { f: () => cenaClose(), cam: [0, 2.8, 2.3], look: [0, 2.7, 0] },
+        moco_rindo:         { f: () => cenaMoco(), cam: [0, 2.9, 2.1], look: [0, 2.8, 0] },
+        moco_confuso:       { f: () => cenaMoco(), cam: [0, 2.9, 2.1], look: [0, 2.8, 0] },
+        moco_camera:        { f: () => cenaMoco(), cam: [0, 2.85, 1.9], look: [0, 2.8, 0] },
+        festa_lado:         { f: () => cenaFesta(), cam: [0, 2.8, 6], look: [0, 1.5, -1] },
+        tia_abraca:         { f: () => cenaTiaMoco(), cam: [0, 2.3, 4.5], look: [0, 1.6, 0] },
+        clodomira_casa:     { f: () => cenaCasa(), cam: [0, 2.3, 4.5], look: [0, 1.6, -0.5] },
+        clodomira_fone:     { f: () => cenaCasa(), cam: [0, 2.6, 3.3], look: [0, 2.0, -0.5] },
+        trabalho_bolo:      { f: () => cenaTrabalho(), cam: [0, 2.6, 4.8], look: [0, 1.5, -0.8] },
+        batizado:           { f: () => cenaBatizado(), cam: [0, 2.6, 5.5], look: [0, 1.6, -1] },
+        cartorio:           { f: () => cenaCartorio(), cam: [0, 2.3, 4], look: [0, 1.6, -0.8] },
+        festa_aniv:         { f: () => cenaFesta(), cam: [0, 2.8, 5.5], look: [0, 1.5, -1] },
+        porta_entrada:      { f: () => cenaFesta(), cam: [-2.5, 2.3, 4], look: [0, 1.5, -1] },
+        detalhe_vestido:    { f: () => cenaClose({ blusa: COR.vestido_branco }), cam: [0, 1.6, 1.6], look: [0, 1.4, 0] }
+      };
+
+      // ================================================================
+      // RENDER
+      // ================================================================
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(W, H);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      document.body.appendChild(renderer.domElement);
+
+      window.cenas = Object.keys(CENAS);
+      window.render = function (nome) {
+        const c = CENAS[nome];
+        if (!c) throw new Error("cena desconhecida: " + nome);
+        c.f();
+        cam.position.set(...c.cam);
+        cam.lookAt(...c.look);
+        renderer.render(scene, cam);
+      };
+      window.ready = true;
+      // render inicial pra garantir primeira pintura
+      window.render("restaurante_mesa");
+    </script>
+  </body>
+</html>
