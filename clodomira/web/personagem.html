@@ -49,8 +49,8 @@
 
       // paleta
       const C = {
-        pele: "#e6b995",
-        peleSombra: "#c99573",
+        pele: "#fae8d2",
+        peleSombra: "#d4b595",
         cabelo: "#4a2f1e",
         cabeloBrilho: "#6a4328",
         olhoBranco: "#f4efe3",
@@ -252,16 +252,15 @@
       // crânio
       const cranio = new THREE.Mesh(
         new THREE.SphereGeometry(0.4, 16, 14),
-        mat(C.pele)
+        new THREE.MeshBasicMaterial({ color: C.pele })
       );
       cranio.scale.set(1, 1.08, 0.95);
-      cranio.castShadow = true;
       cabeca.add(cranio);
 
       // queixo (leve projeção)
       const queixo = new THREE.Mesh(
         new THREE.SphereGeometry(0.17, 10, 8),
-        mat(C.pele)
+        new THREE.MeshBasicMaterial({ color: C.pele })
       );
       queixo.position.set(0, -0.3, 0.1);
       queixo.scale.set(1, 0.7, 0.8);
@@ -290,33 +289,32 @@
       // "capacete" acima + mechas nas laterais que descem
 
       // calota superior
+      // hemisferio: comeca em cima e vai pra tras (abertura 90 graus),
+      // deixando toda a testa e a face livre
       const calota = new THREE.Mesh(
-        new THREE.SphereGeometry(0.44, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
+        new THREE.SphereGeometry(0.45, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
         mat(C.cabelo)
       );
-      calota.scale.set(1.05, 1.1, 1.03);
-      calota.position.y = 0.0;
-      // calota.castShadow = true;
+      calota.scale.set(1.08, 1.0, 1.08);
+      calota.position.set(0, 0.1, -0.05);
       cabeca.add(calota);
 
       // mecha que desce esquerda
       const mechaE = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.55, 0.32),
+        new THREE.BoxGeometry(0.14, 0.4, 0.3),
         mat(C.cabelo)
       );
-      mechaE.position.set(-0.36, -0.15, -0.02);
-      mechaE.rotation.z = 0.1;
-      // mechaE.castShadow = true;
+      mechaE.position.set(-0.38, -0.05, -0.18);
+      mechaE.rotation.z = 0.15;
       cabeca.add(mechaE);
 
       // mecha direita
       const mechaD = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.55, 0.32),
+        new THREE.BoxGeometry(0.14, 0.4, 0.3),
         mat(C.cabelo)
       );
-      mechaD.position.set(0.36, -0.15, -0.02);
-      mechaD.rotation.z = -0.1;
-      // mechaD.castShadow = true;
+      mechaD.position.set(0.38, -0.05, -0.18);
+      mechaD.rotation.z = -0.15;
       cabeca.add(mechaD);
 
       // volume atrás (uma massa esfera achatada)
@@ -325,27 +323,14 @@
         mat(C.cabelo)
       );
       atras.scale.set(0.95, 1, 0.65);
-      atras.position.set(0, -0.05, -0.18);
+      atras.position.set(0, 0.0, -0.22);
       // atras.castShadow = true;
       cabeca.add(atras);
 
       // franja leve na testa (chanel lateral)
-      const franja = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.18, 0.14),
-        mat(C.cabelo)
-      );
-      franja.position.set(-0.05, 0.3, 0.3);
-      franja.rotation.z = -0.1;
-      cabeca.add(franja);
+      
 
-      // ponta da franja descendo mais na direita
-      const pontaFranja = new THREE.Mesh(
-        new THREE.BoxGeometry(0.1, 0.22, 0.06),
-        mat(C.cabelo)
-      );
-      pontaFranja.position.set(0.22, 0.18, 0.38);
-      pontaFranja.rotation.z = -0.3;
-      cabeca.add(pontaFranja);
+      
 
       // ------------------- ROSTO -------------------
       // sobrancelhas (bloquinhos)
